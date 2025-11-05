@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRIPNEST - AI Travel Assistant</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f0f0f0; }
+  header { background: #2a9d8f; color: white; padding: 20px; text-align: center; }
+  h1 { margin: 0; }
+  main { padding: 20px; }
+  input, button, textarea { padding: 10px; margin: 5px 0; width: 100%; max-width: 400px; }
+  button { background: #264653; color: white; border: none; cursor: pointer; }
+  #results, #ai-chat { margin-top: 20px; background: white; padding: 10px; border-radius: 5px; }
+  .flight { border-bottom: 1px solid #ddd; padding: 5px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>TRIPNEST</h1>
+  <p>Your AI-Driven Travel Nest</p>
+</header>
+
+<main>
+  <h2>Search Flights</h2>
+  <input type="text" id="from" placeholder="From (IATA code, e.g., LAX)">
+  <input type="text" id="to" placeholder="To (IATA code, e.g., JFK)">
+  <button onclick="searchFlights()">Search Flights</button>
+  <div id="results"></div>
+
+  <h2>AI Travel Assistant</h2>
+  <textarea id="ai-input" placeholder="Ask TRIPNEST AI about flights, packing, visas..." rows="3"></textarea>
+  <button onclick="chatAI()">Ask AI</button>
+  <div id="ai-chat"></div>
+</main>
+
+<script>
+// === Flight Search ===
+async function searchFlights() {
+  const from = document.getElementById('from').value.toUpperCase();
+  const to = document.getElementById('to').value.toUpperCase();
+  const resultsDiv = document.getElementById('results');
+  resultsDiv.innerHTML = "Loading flights...";
+
+  try {
+    // Replace 'YOUR_API_KEY' with a free AviationStack API key
+    const response = await fetch(`https://api.aviationstack.com/v1/flights?access_key=YOUR_API_KEY&dep_iata=${from}&arr_iata=${to}`);
+    const data = await response.json();
+
+    if (!data.data || data.data.length === 0) {
+      resultsDiv.innerHTML = "No flights found.";
+      return;
+    }
+
+    resultsDiv.innerHTML = "";
+    data.data.forEach(flight => {
+      resultsDiv.innerHTML += `
+        <div class="flight">
+          <strong>${flight.airline.name} (${flight.flight.iata})</strong><br>
+          From: ${flight.departure.iata} at ${flight.departure.scheduled}<br>
+          To: ${flight.arrival.iata} at ${flight.arrival.scheduled}<br>
+          Status: ${flight.flight_status}
+        </div>
+      `;
+    });
+  } catch(err) {
+    resultsDiv.innerHTML = "Error fetching flights. Check your API key.";
+    console.error(err);
+  }
+}
+
+// === AI Chat ===
+async function chatAI() {
+  const userMessage = document.getElementById('ai-input').value;
+  const chatDiv = document.getElementById('ai-chat');
+  chatDiv.innerHTML = "Thinking...";
+
+  try {
+    // Example placeholder: Replace with actual OpenAI API if you have key
+    // For mobile + free setup, we just simulate AI response
+    setTimeout(() => {
+      chatDiv.innerHTML = "AI: Sorry, AI feature not enabled yet. You can integrate OpenAI API here!";
+    }, 1000);
+  } catch(err) {
+    chatDiv.innerHTML = "Error contacting AI.";
+    console.error(err);
+  }
+}
+</script>
+
+</body>
+</html>
